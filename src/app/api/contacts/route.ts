@@ -7,17 +7,17 @@ import { ObjectId } from "mongodb";
 export const GET = async () => {
     try {
         const session = await auth();
-        const email = session?.user?.email;
-        if (!email) {
+        const userId = session?.user?.id;
+        if (!userId) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
         const client = await getMongoClient();
         client.db();
 
-        const result = await UserCollection.findOne({ email: email }).select("contacts").populate({ path: "contacts", select: "_id email image name" }).lean();
+        const result = await UserCollection.findOne({ _id: userId }).select("contacts").populate({ path: "contacts", select: "_id email image name" }).lean();
         if (!result || !result.contacts || result.contacts.length === 0) {
-            console.log("No contacts found for user:", email);
+            console.log("No contacts found for user:", userId);
             return new NextResponse("No Contacts Found", { status: 404 });
         }
         // console.log("Fetched contacts: ", result);
@@ -34,8 +34,8 @@ export const GET = async () => {
 export const DELETE = async (req: NextRequest) => {
     try {
         const session = await auth();
-        const email = session?.user?.email;
-        if (!email) {
+        const userId = session?.user?.id;
+        if (!userId) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
         const client = await getMongoClient();
@@ -50,7 +50,7 @@ export const DELETE = async (req: NextRequest) => {
             return new NextResponse("Contact ID is invalid", { status: 400 });
         }
         const result = await UserCollection.findOneAndUpdate(
-            { email: email },
+            { _id: userId },
             { $pull: { contacts: new ObjectId(contactId) } },
             { new: true }
         ).populate({ path: "contacts", select: "_id email image name" }).lean();

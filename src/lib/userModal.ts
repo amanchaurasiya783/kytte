@@ -1,12 +1,13 @@
-import mongoose, { Schema, Document, mongo } from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
 
 export interface UserDocument extends Document {
-  name?: string;
-  email?: string;
+  name: string;
+  email: string;
   emailVerified?: boolean;
   role?: string;
   image?: string;
   contacts?: mongoose.Types.ObjectId[];
+  conversations?: mongoose.Types.ObjectId[];
   phone?: string;
   isDeleted?: boolean;
   createdAt?: Date;
@@ -24,7 +25,8 @@ const UserSchema: Schema = new Schema(
       default: "user",
     },
     image: { type: String },
-    contacts: [{ type: Schema.Types.ObjectId, ref: "users"}],
+    contacts: [{ type: Schema.Types.ObjectId, ref: "users" }],
+    conversations: [{ type: Schema.Types.ObjectId, ref: "conversations" }],
     phone: { type: String },
     isDeleted: { type: Boolean, default: false },
   },

@@ -1,82 +1,41 @@
-// import SocketTest from '@/app/_components/TestSocket/page'
+"use client"
+import JoinMeetingModal from '@/app/_components/JoinMeetingModal/page'
 import { CalendarIcon, ClockIcon, UsersIcon, VideoCameraIcon } from '@heroicons/react/24/outline'
+import { useGetCalls } from 'hooks/useGetCalls'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import UpComingListCard from '../../_components/upComingListCard/page'
+import RecentMeetingListCard from '@/app/_components/RecentMeetingListCard/page'
 
 export default function DashboardPage() {
+  const { upComingCalls, endedCalls, calls, isLoading } = useGetCalls();
 
   const stats = [
-    { id: 1, name: 'Total Meetings', value: '12', icon: VideoCameraIcon, change: '+4', changeType: 'positive' },
-    { id: 2, name: 'Upcoming Meetings', value: '3', icon: CalendarIcon, change: '+1', changeType: 'positive' },
-    { id: 3, name: 'Meeting Hours', value: '24.5', icon: ClockIcon, change: '+5.5', changeType: 'positive' },
-    { id: 4, name: 'Participants', value: '84', icon: UsersIcon, change: '+12', changeType: 'positive' },
+    { id: 1, name: 'Total Meetings', value: calls.length, icon: VideoCameraIcon, change: '+4', changeType: 'positive' },
+    { id: 2, name: 'Upcoming Meetings', value: upComingCalls.length, icon: CalendarIcon, change: '+1', changeType: 'positive' },
+    { id: 3, name: 'Ongoing Meeting', value: '24.5', icon: ClockIcon, change: '+5.5', changeType: 'positive' },
+    { id: 4, name: 'Contacts', value: '84', icon: UsersIcon, change: '+12', changeType: 'positive' },
   ]
 
-  const upcomingMeetings = [
-    {
-      id: 1,
-      name: 'Product Team Sync',
-      href: '#',
-      start: '1:00 PM',
-      startDatetime: '2023-01-21T13:00',
-      end: '2:30 PM',
-      endDatetime: '2023-01-21T14:30',
-    },
-    {
-      id: 2,
-      name: 'Client Demo',
-      href: '#',
-      start: '3:00 PM',
-      startDatetime: '2023-01-21T15:00',
-      end: '4:00 PM',
-      endDatetime: '2023-01-21T16:00',
-    },
-    {
-      id: 3,
-      name: 'Engineering Standup',
-      href: '#',
-      start: '9:00 AM',
-      startDatetime: '2023-01-22T09:00',
-      end: '9:30 AM',
-      endDatetime: '2023-01-22T09:30',
-    },
-  ]
-
-  const recentMeetings = [
-    {
-      id: 1,
-      name: 'Weekly Sync',
-      href: '#',
-      date: 'Jan 20, 2023',
-      datetime: '2023-01-20',
-      duration: '1h',
-      participants: 8,
-    },
-    {
-      id: 2,
-      name: 'Project Kickoff',
-      href: '#',
-      date: 'Jan 18, 2023',
-      datetime: '2023-01-18',
-      duration: '2h',
-      participants: 12,
-    },
-    {
-      id: 3,
-      name: 'Design Review',
-      href: '#',
-      date: 'Jan 16, 2023',
-      datetime: '2023-01-16',
-      duration: '1.5h',
-      participants: 6,
-    },
-  ]
+  const [joinMeetingModal, setJoinMeetingModal] = useState<boolean>(false);
 
   return (
     <>
-      {/* <SocketTest /> */}
       <div className="px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="mt-2 text-sm text-gray-600">Welcome back! Here's what's happening with your meetings.</p>
+
+        <div className="sm:flex sm:items-center mb-8">
+          <div className="sm:flex-auto">
+            <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+            <p className="mt-2 text-sm text-gray-600">
+              Welcome back! Here's what's happening with your meetings.
+            </p>
+          </div>
+
+          <button
+            onClick={() => (setJoinMeetingModal(true))}
+            className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+            Join Meeting
+          </button>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -97,14 +56,14 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-gray-50 px-5 py-3">
+              {/* <div className="bg-gray-50 px-5 py-3">
                 <div className="text-sm">
                   <span className={`font-medium ${stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'}`}>
                     {stat.change}
                   </span>{' '}
                   <span className="text-gray-500">from last week</span>
                 </div>
-              </div>
+              </div> */}
             </div>
           ))}
         </div>
@@ -116,35 +75,21 @@ export default function DashboardPage() {
             </div>
             <div className="bg-white overflow-hidden">
               <ul className="divide-y divide-gray-200">
-                {upcomingMeetings.map((meeting) => (
-                  <li key={meeting.id} className="px-4 py-4 sm:px-6 hover:bg-gray-50 transition">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-blue-600 truncate">
-                            <a href={meeting.href}>{meeting.name}</a>
-                          </p>
-                          <div className="mt-1 flex items-center text-sm text-gray-500">
-                            <time dateTime={meeting.startDatetime}>{meeting.start}</time>
-                            <span className="mx-1">-</span>
-                            <time dateTime={meeting.endDatetime}>{meeting.end}</time>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <button className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
-                          Join
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                {isLoading ?
+                  <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center text-sm font-medium text-blue-600 hover:text-blue-500">
+                    Loading...
+                  </div> : !upComingCalls.length ? <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center text-sm font-medium text-gray-600 hover:text-blue-500">
+                    No Recent Meetings
+                  </div> : upComingCalls.slice(0, 4).map((meeting) => (
+                    <UpComingListCard call={meeting} key={meeting.id} />
+                  ))}
               </ul>
-              <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center">
-                <a href="/meetings" className="text-sm font-medium text-blue-600 hover:text-blue-500">
-                  View all meetings
-                </a>
-              </div>
+              {upComingCalls.length > 4 &&
+                <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center">
+                  <a href="/meetings" className="text-sm font-medium text-blue-600 hover:text-blue-500">
+                    View all meetings
+                  </a>
+                </div>}
             </div>
           </div>
 
@@ -154,50 +99,22 @@ export default function DashboardPage() {
             </div>
             <div className="bg-white overflow-hidden">
               <ul className="divide-y divide-gray-200">
-                {recentMeetings.map((meeting) => (
-                  <li key={meeting.id} className="px-4 py-4 sm:px-6 hover:bg-gray-50 transition">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-blue-600 truncate">
-                            <a href={meeting.href}>{meeting.name}</a>
-                          </p>
-                          <div className="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:mt-0 sm:space-x-6">
-                            <div className="flex items-center text-sm text-gray-500">
-                              <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                              </svg>
-                              {meeting.date}
-                            </div>
-                            <div className="flex items-center text-sm text-gray-500 mt-2 sm:mt-0">
-                              <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                              </svg>
-                              {meeting.duration}
-                            </div>
-                            <div className="flex items-center text-sm text-gray-500 mt-2 sm:mt-0">
-                              <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-                              </svg>
-                              {meeting.participants} participants
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <button className="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
-                          View
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                {isLoading ?
+                  <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center text-sm font-medium text-blue-600 hover:text-blue-500">
+                    Loading...
+                  </div>
+                  : !endedCalls.length ? <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center text-sm font-medium text-gray-600 hover:text-blue-500">
+                    No Recent Meetings
+                  </div> : endedCalls.slice(0, 4).map((meeting) => (
+                    <RecentMeetingListCard key={meeting.id} call={meeting} />
+                  ))}
               </ul>
-              <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center">
-                <a href="/recordings" className="text-sm font-medium text-blue-600 hover:text-blue-500">
-                  View all recordings
-                </a>
-              </div>
+              {endedCalls.length > 4 &&
+                <div className="bg-gray-50 px-4 py-4 sm:px-6 text-center">
+                  <a href="/meetings" className="text-sm font-medium text-blue-600 hover:text-blue-500">
+                    View all recordings
+                  </a>
+                </div>}
             </div>
           </div>
         </div>
@@ -241,8 +158,8 @@ export default function DashboardPage() {
                       </svg>
                     </div>
                     <div className="ml-5 w-0 flex-1">
-                      <h3 className="text-lg font-medium text-gray-900">Join by Phone</h3>
-                      <p className="mt-1 text-sm text-gray-500">Dial in with a meeting ID or personal link</p>
+                      <h3 className="text-lg font-medium text-gray-900">Ongoing Meeting</h3>
+                      <p className="mt-1 text-sm text-gray-500">Join Ongoing Meeting You are a participant in.</p>
                     </div>
                   </div>
                   <div className="mt-6">
@@ -282,6 +199,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+        <JoinMeetingModal isOpen={joinMeetingModal} onClose={() => setJoinMeetingModal(false)} />
       </div>
     </>
   )

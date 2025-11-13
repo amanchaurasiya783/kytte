@@ -57,9 +57,6 @@ export default function Navbar() {
     return null
   }
 
-  // console.log("user -----", user);
-
-
   return (
     <nav className="bg-white shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -85,13 +82,6 @@ export default function Navbar() {
                 className={`${pathname.startsWith('/meetings') ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium`}
               >
                 Meetings
-              </Link>
-
-              <Link
-                href="/recordings"
-                className={`${pathname.startsWith('/recordings') ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium`}
-              >
-                Recordings
               </Link>
 
               <Link
@@ -129,9 +119,8 @@ export default function Navbar() {
                   className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
                   onMouseLeave={() => setProfileMenuOpen(false)}
                 >
-                  <p className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Hii {user?.name}</p>
-                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Your Profile</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                  <p className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Hi {user?.name}</p>
+                  <a href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Your Profile</a>
                   <div onClick={() => signOut()} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</div>
                 </div>
               )}
@@ -179,14 +168,6 @@ export default function Navbar() {
           </Link>
 
           <Link
-            href="/recordings"
-            onClick={handleMobileLinkClick}
-            className={`${pathname.startsWith('/recordings') ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700'} block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
-          >
-            Recordings
-          </Link>
-
-          <Link
             href="/contacts"
             onClick={handleMobileLinkClick}
             className={`${pathname === '/contacts' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700'} block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
@@ -207,8 +188,7 @@ export default function Navbar() {
           </div>
 
           <div className="mt-3 space-y-1">
-            <a href="#" className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">Your Profile</a>
-            <a href="#" className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">Settings</a>
+            <a href="/profile" className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">Your Profile</a>
             <div onClick={() => signOut()} className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">Sign out</div>
           </div>
         </div>

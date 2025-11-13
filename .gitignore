@@ -7,6 +7,7 @@
 
 # testing
 /coverage
+/test.json
 
 # database
 /prisma/db.sqlite

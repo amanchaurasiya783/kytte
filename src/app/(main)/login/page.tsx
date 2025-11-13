@@ -11,12 +11,11 @@ export default function SignInPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      // Redirect to the home page if the user is already signed in
       router.push('/');
     }
   }, [status, router]);
   if (status === 'loading' || status === 'authenticated') {
-    return <div className='flex w-lvw h-lvw justify-center align-middle'>Loading ...</div>
+    return <div className='flex w-lvw h-lvw justify-center align-middle'>{status}</div>
   }
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative overflow-hidden">

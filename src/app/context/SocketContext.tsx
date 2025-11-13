@@ -1,4 +1,3 @@
-// context/SocketContext.tsx
 "use client";
 
 import { useSession } from "next-auth/react";
@@ -18,7 +17,7 @@ const SocketContext = createContext<SocketContextType>({
 export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     const { data: session, status } = useSession();
-    const email = session?.user?.email || '';
+    const userId = session?.user?.id || '';
 
     const [socket, setSocket] = useState<typeof Socket | null>(null);
     const [isConnected, setIsConnected] = useState(false);
@@ -29,38 +28,25 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
             autoConnect: true,
             reconnectionAttempts: 5,
             reconnectionDelay: 1000,
-            transports: ["websocket"], // prefer WebSocket over HTTP long-polling
+            transports: ["websocket"],
         });
 
         const onConnect = () => {
             setIsConnected(true);
-            console.log("Socket connected:", socketInstance.id);
         };
 
         const onDisconnect = () => {
             setIsConnected(false);
-            console.log("Socket disconnected");
         };
 
         const onConnectError = (err: Error) => {
             console.error("Connection error:", err);
         };
 
-        // Register the user with the socket server
-        const onRegisterUser = (email: string, response: { success: boolean, message: string }) => {
-            console.log('Registering user:', email);
-
-            if (response.success) {
-                console.log('User registered successfully:', response.message);
-            } else {
-                console.error('Failed to register user:', response.message);
-            }
-        }
-
         socketInstance.on("connect", onConnect);
         socketInstance.on("disconnect", onDisconnect);
         socketInstance.on("connect_error", onConnectError);
-        socketInstance.emit('register-user', email);
+        socketInstance.emit('register-user', userId);
 
         setSocket(socketInstance);
 
@@ -70,7 +56,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
             socketInstance.off("connect_error", onConnectError);
             socketInstance.disconnect();
         };
-    }, [email]);
+    }, [userId]);
 
     return (
         <SocketContext.Provider value={{ socket, isConnected }}>

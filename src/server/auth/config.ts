@@ -1,6 +1,6 @@
 import { type DefaultSession, type NextAuthConfig } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { MongoDBAdapter} from "@auth/mongodb-adapter";
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import { getMongoClient } from "../dbConnect";
 
 declare module "next-auth" {
@@ -17,8 +17,6 @@ declare module "next-auth" {
   interface User {
     role?: string;
     image?: string | null | undefined;
-    // ...other properties
-    // role: UserRole;
   }
 }
 
@@ -29,18 +27,16 @@ export const authOptions: NextAuthConfig = {
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
-    ],
+  ],
   callbacks: {
     async redirect({ url, baseUrl }) {
-      // console.log("redirect", url, baseUrl);
-      
+
       if (url.startsWith('/')) return `${baseUrl}${url}`
       else if (new URL(url).origin === baseUrl) return url;
       return baseUrl;
     },
 
-    async signIn({profile, user }) {
-      // console.log("profile---", profile);
+    async signIn({ profile, user }) {
 
       if (user) {
         user.role = user.role || 'user';
@@ -51,28 +47,31 @@ export const authOptions: NextAuthConfig = {
     },
 
     async jwt({ token, user, trigger, session }) {
+      if (user) {
+        token.id = user.id || token.sub;
+      } else {
+        token.id = token.sub;
+      }
       token.role = 'user';
-      // console.log("token---", token);
 
       if (trigger === "update" && user) {
-        token = {...token, ...session};
+        token = { ...token, ...session };
       }
-      
+
       return token;
     },
 
     async session({ session, token }) {
-      if(session.user) {
+      if (session.user) {
         session.user.id = token.id as string;
         session.user.email = token.email as string;
         session.user.name = token.name as string;
         session.user.image = token.picture as string;
         session.user.role = token.role as string;
       }
-      // console.log("session signin ---", session);
       return session;
-      },
     },
+  },
   secret: process.env.NEXTAUTH_SECRET!,
   session: {
     strategy: "jwt",
@@ -85,3 +84,5 @@ export const authOptions: NextAuthConfig = {
   },
   trustHost: true,
 }
+
+export const authOptionsWithType = authOptions satisfies NextAuthConfig;
