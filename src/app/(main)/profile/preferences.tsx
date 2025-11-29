@@ -10,7 +10,6 @@ export default function Preferences() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Save preferences
   }
 
   return (

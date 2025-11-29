@@ -1,3 +1,4 @@
+// Meeting setup component - configure audio/video before joining call
 import React, { useEffect } from 'react'
 import { DeviceSettings, useCall, VideoPreview } from '@stream-io/video-react-sdk'
 

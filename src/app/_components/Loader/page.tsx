@@ -2,7 +2,7 @@ import React from "react";
 
 type LoaderSize = 'sm' | 'md' | 'lg';
 
-export default function TailwindLoader({ size = "md", className = "" }: { size?: LoaderSize; className?: string }) {
+export default function Loader({ size = "md", className = "" }: { size?: LoaderSize; className?: string }) {
     const sizes: Record<LoaderSize, string> = {
         sm: "w-8 h-8",
         md: "w-12 h-12",

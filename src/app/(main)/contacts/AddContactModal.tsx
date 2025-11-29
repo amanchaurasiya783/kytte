@@ -1,8 +1,9 @@
 'use client'
-
+// Add contact modal - search and add users as contacts
 import { XMarkIcon, PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import { type Dispatch, type SetStateAction, useState, useEffect } from 'react';
 import { useSession } from "next-auth/react";
+import Loader from "@/app/_components/Loader/page";
 
 interface AddContactModalProps {
   setShowAddContactModal: Dispatch<SetStateAction<boolean>>;
@@ -33,13 +34,7 @@ export default function AddContactModal({
   // Handle session states
   if (status === "loading") {
     return (
-      <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-          <div className="flex justify-center py-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          </div>
-        </div>
-      </div>
+      <Loader size="md" className="h-screen" />
     );
   }
 

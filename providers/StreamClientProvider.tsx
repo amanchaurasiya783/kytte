@@ -1,4 +1,7 @@
+// Stream video client provider
 "use client";
+import Loader from "@/app/_components/Loader/page";
+import { MyCallUI } from "@/app/_components/MyCallUI/page";
 import {
     StreamVideo,
     StreamVideoClient
@@ -43,6 +46,7 @@ const StreamClientProvider = ({ children }: { children: ReactNode }) => {
             },
         });
 
+        // Set the global client instance
         globalClient = client;
         setVideoClient(client);
 
@@ -59,7 +63,7 @@ const StreamClientProvider = ({ children }: { children: ReactNode }) => {
     if (status === "loading") {
         return (
             <div className="flex-center w-full h-screen">
-                <div>Loading...</div>
+                <Loader size="lg" className="h-full" />
             </div>
         );
     }
@@ -72,7 +76,10 @@ const StreamClientProvider = ({ children }: { children: ReactNode }) => {
         );
     }
 
-    return <StreamVideo client={videoClient}>{children}</StreamVideo>;
+    return <StreamVideo client={videoClient}>
+        {children}
+        <MyCallUI />
+    </StreamVideo>;
 };
 
 export default StreamClientProvider;

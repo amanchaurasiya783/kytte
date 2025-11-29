@@ -1,3 +1,4 @@
+// Message document schema
 import mongoose, { Document, model, Model, Schema, Types } from "mongoose";
 
 export interface MessageDocument extends Document {

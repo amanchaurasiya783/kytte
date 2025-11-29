@@ -7,6 +7,7 @@ import MeetingRoom from '@/app/_components/MeetingRoom/page';
 import MeetingSetup from '@/app/_components/MeetingSetup/page';
 import { useGetCallByID } from 'hooks/useGetCallByID';
 import { toast } from 'sonner'
+import Loader from '@/app/_components/Loader/page';
 
 const meetingRoom = () => {
   const meetingId = useParams<{ meetingId: string }>().meetingId;
@@ -31,7 +32,7 @@ const meetingRoom = () => {
   }, [isCallLoading, call, router]);
 
   if (!status || status === 'loading' || isCallLoading) {
-    return <div className='flex-center h-screen w-full'>Loading...</div>
+    return <Loader size="md" className="h-screen w-full" />;
   }
   return (
     <main className='h-screen w-full'>

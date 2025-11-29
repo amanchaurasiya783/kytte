@@ -1,3 +1,4 @@
+// Handle conversation creation/update
 import { findOrCreateConversation, updateLastMessageInConversation } from "../services/conversationService.js";
 
 export const handleNewConversation = async (msg: any) => {

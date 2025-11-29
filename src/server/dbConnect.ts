@@ -1,3 +1,4 @@
+// MongoDB connection with caching
 import mongoose from 'mongoose';
 
 const MONGODB_URI = process.env.MONGODB_URI as string;
@@ -11,23 +12,24 @@ interface CachedConnection {
     promise: Promise<mongoose.Connection> | null;
 }
 
-declare global{
+declare global {
     var mongoose: CachedConnection;
 }
 
 let cached: CachedConnection = global.mongoose || { conn: null, promise: null };
 
-export const getMongoClient = async () =>{
-    if (cached.conn) return cached.conn.getClient(); // Return the cached connection if it exists
+// Reuse connection to avoid multiple db connections
+export const getMongoClient = async () => {
+    if (cached.conn) return cached.conn.getClient();
     if (!cached.promise) {
         cached.promise = mongoose.connect(MONGODB_URI)
             .then((mongoose) => {
                 const conn = mongoose.connection;
                 console.log('Connected to MongoDB');
                 mongoose.connection.on('error', (err) => console.error('MongoDB connection error:', err));
-                return mongoose.connection; // Return the connection object
+                return mongoose.connection;
             });
     }
     cached.conn = await cached.promise;
-    return cached.conn.getClient(); // Return the MongoDB client
-    }
+    return cached.conn.getClient();
+}

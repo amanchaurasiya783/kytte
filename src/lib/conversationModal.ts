@@ -1,3 +1,4 @@
+// Conversation document schema
 import mongoose, { Schema, Types, Document } from "mongoose";
 
 export interface ConversationDocument extends Document {

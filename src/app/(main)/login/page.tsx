@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import { Video } from 'lucide-react';
+import Loader from '@/app/_components/Loader/page';
 
 export default function SignInPage() {
   const { data: session, status } = useSession();
@@ -15,7 +16,7 @@ export default function SignInPage() {
     }
   }, [status, router]);
   if (status === 'loading' || status === 'authenticated') {
-    return <div className='flex w-lvw h-lvw justify-center align-middle'>{status}</div>
+    return <Loader size="md" className="h-screen" />;
   }
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative overflow-hidden">

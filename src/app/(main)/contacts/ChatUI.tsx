@@ -1,4 +1,5 @@
 'use client'
+// Chat UI - real-time messaging interface
 import { useRef, useState, useEffect } from 'react';
 import { ArrowLeftIcon, XMarkIcon, PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { useSocket } from '@/app/context/SocketContext';

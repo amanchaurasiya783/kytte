@@ -18,7 +18,7 @@ const MeetingRoom = ({ meetingId }: { meetingId: string }) => {
     const callingState = useCallCallingState();
 
     if (callingState !== CallingState.JOINED) {
-        <div className='flex-center h-screen w-full'>Joining meeting...</div>
+        return <div className='flex-center h-screen w-full'>Joining meeting...</div>
     }
 
     // Host-only: End meeting for everyone

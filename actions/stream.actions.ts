@@ -1,3 +1,4 @@
+// Generate Stream authentication token for video calls
 "use server";
 import { auth } from "@/server/auth";
 import { StreamClient } from "@stream-io/node-sdk";
@@ -11,7 +12,6 @@ export const tokenProvider = async (): Promise<string> => {
         if (!apiSecret) throw new Error("Stream secret is not defined");
 
         const session = await auth();
-
         if (!session?.user?.id) {
             console.warn("User not authenticated — returning empty token");
             return "";

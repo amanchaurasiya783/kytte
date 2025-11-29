@@ -1,13 +1,13 @@
+// Create message and update conversation
 import { createNewMessage } from "../services/messageService.js";
 import { handleUpdateConversation } from "./conversationHandler.js";
 
 export const handleNewMessage = async (message: any) => {
     try {
         const newMessage = await createNewMessage(message);
-
         if (newMessage.success) {
-            const message = newMessage.message;
-            if (message) await handleUpdateConversation(message);
+            const msg = newMessage.message;
+            if (msg) await handleUpdateConversation(msg);
         }
     } catch (error) {
         console.error("Error on handleNewMessage : ", error);

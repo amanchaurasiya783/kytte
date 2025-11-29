@@ -1,4 +1,4 @@
-// import UserCollection from "@/lib/userModal.js";
+// Fetch user's conversations from database
 import UserCollection from "../../../lib/userModal.js";
 import type { Types } from "mongoose";
 

@@ -1,3 +1,4 @@
+// Root layout - providers and global setup
 import { type ReactNode } from 'react'
 import Navbar from './(main)/navbar'
 import { Toaster } from 'sonner';

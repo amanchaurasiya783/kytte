@@ -1,3 +1,4 @@
+// WebSocket context provider for real-time messaging
 "use client";
 
 import { useSession } from "next-auth/react";

@@ -1,3 +1,4 @@
+// User document schema
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface UserDocument extends Document {

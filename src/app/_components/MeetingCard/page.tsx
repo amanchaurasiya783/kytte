@@ -1,6 +1,6 @@
 import type { Call } from '@stream-io/video-react-sdk';
 import React, { useState, useEffect } from 'react'
-import { DeleteIcon, Calendar1, Clock, Video, PlayCircle } from "lucide-react";
+import { Calendar1, Clock, Video, PlayCircle } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useGetCalls } from 'hooks/useGetCalls';
 
@@ -8,14 +8,14 @@ interface MeetingCardProps {
     call: Call;
 }
 
-const handleCallDelete = async (call: Call) => {
-    try {
-        await call.delete({ hard: false });
-        console.log("Meeting deleted:", call.id);
-    } catch (err) {
-        console.error("Failed to delete call:", err);
-    }
-};
+// const handleCallDelete = async (call: Call) => {
+//     try {
+//         await call.delete({ hard: false });
+//         console.log("Meeting deleted:", call.id);
+//     } catch (err) {
+//         console.error("Failed to delete call:", err);
+//     }
+// };
 
 const MeetingCard: React.FC<MeetingCardProps> = ({ call }) => {
     const router = useRouter();
@@ -63,19 +63,6 @@ const MeetingCard: React.FC<MeetingCardProps> = ({ call }) => {
                     >
                         {isUpcoming ? "Upcoming" : "Completed"}
                     </span>
-
-                    {/* <button
-                            type="button"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                if (typeof call.delete === "function")
-                                    void handleCallDelete(call);
-                            }}
-                            className="cursor-pointer"
-                        >
-                            <DeleteIcon size={18} color="red" />
-                        </button> */}
                 </div>
             </div>
 

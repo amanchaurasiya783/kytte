@@ -10,7 +10,7 @@ import { PlayCircleIcon } from 'lucide-react';
 export default function MeetingDetailPage() {
   const params = useParams();
   const meetingId = params.meetingId as string;
-  const { call, isCallLoading } = useGetCallByID(meetingId);
+  const { call } = useGetCallByID(meetingId);
   const { recCallIdURL } = useGetCalls();
   const [callRecURL, setCallRecURL] = useState("");
 

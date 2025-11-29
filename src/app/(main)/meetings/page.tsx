@@ -5,6 +5,7 @@ import {
 import { useEffect, useState } from "react";
 import { useGetCalls } from "hooks/useGetCalls";
 import MeetingCard from "@/app/_components/MeetingCard/page";
+import Loader from "@/app/_components/Loader/page";
 
 export default function MeetingsPage() {
   const { calls, endedCalls, upComingCalls, isLoading } = useGetCalls();
@@ -75,11 +76,7 @@ export default function MeetingsPage() {
 
       {/* Loader */}
       {isLoading
-        ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        )
+        ? <Loader size="md" className="h-32" />
         : currentMeetings.length === 0
           ? (
             // No meetings UI

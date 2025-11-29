@@ -1,6 +1,6 @@
 'use client'
+// Contacts page - display user contacts with messaging and calling features
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation';
 import {
   EnvelopeIcon,
   UserIcon,
@@ -11,9 +11,11 @@ import {
 import ChatUI from './ChatUI';
 import AddContactModal from './AddContactModal';
 import { useSocket } from '@/app/context/SocketContext';
-import { PhoneArrowDownLeftIcon, PhoneXMarkIcon } from '@heroicons/react/24/solid';
+import { useStreamVideoClient } from '@stream-io/video-react-sdk';
+import { useSession } from 'next-auth/react';
+import { toast } from 'sonner';
+import Loader from '@/app/_components/Loader/page';
 
-// structure for contact data
 interface Contact {
   _id: string;
   name: string;
@@ -24,14 +26,30 @@ interface Contact {
 }
 
 export default function ContactsPage() {
+  const { data: session, status } = useSession();
+  const { socket, isConnected } = useSocket();
+  const userId = session?.user.id;
+  const client = useStreamVideoClient();
   const [contacts, setContacts] = useState<Contact[]>([])
   const [isLoading, setIsLoading] = useState(true);
   const [iscontactsStatusChanged, setIsContactsStatusChanged] = useState<boolean>(false);
-  const { socket, isConnected } = useSocket();
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
   const [showChat, setShowChat] = useState(false)
   const [showAddContactModal, setShowAddContactModal] = useState(false);
   const typingTimers = useRef<Record<string, NodeJS.Timeout>>({});
+  const [values, setValues] = useState<{
+    date: Date;
+    time: Date;
+    duration: number;
+    timezone: string;
+    link: string;
+  }>({
+    date: new Date(),
+    time: new Date(),
+    link: '',
+    duration: 30,
+    timezone: 'UTC',
+  });
 
   // open chat with selected contact
   const openChat = (contact: any) => {
@@ -65,6 +83,37 @@ export default function ContactsPage() {
       alert('Failed to delete contact');
     }
   };
+
+  const handleInitiateCall = async (contactId: string) => {
+    if (!client || status !== 'authenticated' || !session) return;
+    try {
+      const callID = crypto.randomUUID();
+      const call = client.call("default", callID);
+      if (!call) throw new Error("Call creation failed");
+      const startAt = values.date || new Date(Date.now());
+      const link = (`/contacts/${callID}`) || '#';
+      const participants = [{ user_id: userId || "myself" }, { user_id: contactId || "member" }];
+
+      await call.getOrCreate({
+        ring: true,
+        video: true,
+        data: {
+          starts_at: startAt.toISOString(),
+          members: participants,
+          custom: {
+            callType: 'private',
+            createdBy: session.user.name,
+            link,
+            duration: values.duration,
+            timezone: values.timezone,
+          }
+        }
+      });
+    } catch (error) {
+      console.log("Error on createMeeting() : ", error);
+      toast.error("Failed to create meeting. Please try again.");
+    }
+  }
 
   // fetch contacts
   useEffect(() => {
@@ -183,7 +232,7 @@ export default function ContactsPage() {
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
         <ul className="divide-y divide-gray-200">
           {isLoading
-            ? <div className='w-full text-center py-3'>Loading ! Please Wait...</div>
+            ? <Loader size="md" className="h-32 w-full" />
             : contacts.length === 0 && !isLoading
               ? (!isLoading &&
                 <div className='bg-none py-5 w-full text-center'>
@@ -211,6 +260,15 @@ export default function ContactsPage() {
                         </div>
                       </div>
                       <div className="flex items-center space-x-4">
+                        {contact.status && (
+                          <button
+                            onClick={() => handleInitiateCall(contact._id)}
+                            className="text-gray-400 hover:text-blue-500 cursor-pointer"
+                          >
+                            <VideoCameraIcon className="h-5 w-5" />
+                            <span className="sr-only">Video Call</span>
+                          </button>
+                        )}
                         {contact.status && (
                           <button
                             onClick={() => openChat(contact)}

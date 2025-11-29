@@ -1,3 +1,4 @@
+// Socket.io & HTTP server - combines Next.js with real-time messaging
 import next from "next";
 import { createServer } from "node:http";
 import { Types } from "mongoose";
@@ -9,35 +10,26 @@ const dev = process.env.NODE_ENV !== 'production';
 const port = parseInt(process.env.PORT || '3000', 10);
 const hostname = 'localhost';
 
-// create app
 const app = next({ dev, hostname, port });
 const handler = app.getRequestHandler();
 
-let connectedUsers: { [userId: string]: string } = {}; // Store connected users
+// Track connected users: userId -> socketId
+let connectedUsers: { [userId: string]: string } = {};
 
 app.prepare().then(() => {
-    // Create HTTP server
-    const httpServer = createServer((req, res) => {
-        // Handle Next.js pages and API routes
-        return handler(req, res);
-    });
+    // Create HTTP server for Next.js
+    const httpServer = createServer((req, res) => handler(req, res));
 
-    // Initialize Socket.io
+    // Initialize Socket.io on same HTTP server
     const io = new SocketServer(httpServer, {
-        path: '/api/socket', // Custom socket path
-        cors: {
-            origin: '*',
-            methods: ['GET', 'POST'],
-        }
+        path: '/api/socket',
+        cors: { origin: '*', methods: ['GET', 'POST'] }
     });
 
-    // Socket.io connection handler
     io.on('connection', (socket) => {
-
-        // on disconnect event
+        // Handle user disconnection
         socket.on('disconnect', () => {
             if ((socket as any).userId) {
-                // Remove user from connectedUsers when disconnected
                 delete connectedUsers[(socket as any).userId];
                 io.emit("user:status", { userId: (socket as any).userId, status: false })
                 console.log('👤 User disconnected:', (socket as any).email);
@@ -45,33 +37,32 @@ app.prepare().then(() => {
             console.log('❌ Socket disconnected:', socket.id);
         });
 
-        // Emit all connected users' status
+        // Query multiple users' online status
         socket.on("allUsersRequest:status", (contactIds: string[]) => {
             const userStatuses = contactIds.map(contactId => ({
                 contactId,
-                status: !!connectedUsers[contactId] // true if user is connected
+                status: !!connectedUsers[contactId]
             }));
             io.emit("allUsers:status", userStatuses);
         });
 
-        // Register user event
+        // Register user and join conversation rooms
         socket.on('register-user', async (userId: string) => {
             try {
                 console.log(`🔗 Registering user with ID: ${userId}`);
 
                 if (userId) {
                     connectedUsers[userId] = socket.id;
-                    (socket as any).userId = userId; // Store email address in socket instance
+                    (socket as any).userId = userId;
                     io.emit("user:status", { userId, status: true });
                     console.log('👤 User registered : ', userId);
                     console.log('Connected users: =================', connectedUsers);
 
-                    const allConversationsUserParticipated = await handleUserConversations(new Types.ObjectId(userId));
-                    allConversationsUserParticipated && allConversationsUserParticipated.forEach((convId) => {
+                    // Join conversation rooms
+                    const conversations = await handleUserConversations(new Types.ObjectId(userId));
+                    conversations && conversations.forEach((convId) => {
                         socket.join(`conversation_${convId}`);
                     })
-
-                    // user Join a personal room
                     socket.join(`user_${userId}`);
                 } else {
                     throw new Error('❌ User ID is required for registration');
@@ -81,23 +72,22 @@ app.prepare().then(() => {
             }
         });
 
+        // Join specific conversation room
         socket.on('join-room', (conversationId) => {
             socket.join(`conversation_${conversationId}`);
-            console.log(`✅✅ User ${socket.id} joined conversation_${conversationId}`);
+            console.log(`✅ User ${socket.id} joined conversation_${conversationId}`);
         });
 
-        // Handle private messages
+        // Handle private messages and broadcast to conversation
         socket.on('private-message', async (data, callback) => {
             try {
                 const { conversationId: to, content: message } = data.message;
                 const from = (socket as any).userId;
 
                 if (!to || !message || !from) {
-                    console.error('❌ aaaaaaaaaaInvalid private message data:', data);
                     return callback({ success: false, message: 'Invalid data', messageId: Date.now() });
                 }
 
-                // Create a new message object
                 const newMessage = {
                     id: data.message.id,
                     conversationId: data.message.conversationId,
@@ -109,45 +99,25 @@ app.prepare().then(() => {
                     timestamp: Date.now()
                 };
 
-                // Emit the private message to the specific user room
                 socket.broadcast.to(`conversation_${to}`).emit('new-private-message', newMessage);
-
                 await handleNewMessage(newMessage);
-
-                // Call the callback with success
                 callback({ success: true, message: "Message sent successfully" });
             } catch (error) {
                 callback({ success: false, message: (error as Error).message });
             }
         });
 
-        // Handle user typing status
+        // Broadcast typing indicator to conversation
         socket.on('user-typing', (data: { to: string; isTyping: boolean }) => {
             const { to, isTyping } = data;
-            if (!to || !isTyping) {
-                console.error('❌ Invalid private message data at Typing :', data);
-                return;
-            }
-
-            if (!(socket as any).userId) {
-                console.error('❌ Unauthorized: User ID not registered');
-                return;
-            }
-
-            // Emit the private message to the specific user room
+            if (!to || !isTyping || !(socket as any).userId) return;
             io.to(`conversation_${to}`).emit('user-typing', { from: (socket as any).userId, to, isTyping });
         });
 
-        // Handle general messages
-        socket.on('error', (err) => {
-            console.error('Socket error:', err);
-        });
-
-        // Test event
+        socket.on('error', (err) => console.error('Socket error:', err));
         socket.emit('welcome', { message: 'Connected to server' });
     });
 
-    // Start the combined server
     httpServer.listen(port, () => {
         console.log(`🚀 Next.js ready on http://${hostname}:${port}`);
         console.log(`🔌 Socket.io running on ws://${hostname}:${port}/api/socket`);

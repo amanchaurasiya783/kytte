@@ -1,3 +1,4 @@
+// Create and save message to database
 import MessageCollection from "../../../lib/messageModal.js";
 import { Types } from "mongoose";
 

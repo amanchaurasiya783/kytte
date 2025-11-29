@@ -1,9 +1,11 @@
+// Fetch user's video calls and recordings
 "use client";
 import { Call, useStreamVideoClient } from "@stream-io/video-react-sdk";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+// Hook to get all calls for the current user along with their recordings
 export const useGetCalls = () => {
     const [calls, setCalls] = useState<Call[]>([]);
     const [recCallIdURL, setRecCallIdURL] = useState<{ [key: string]: string }>({});
@@ -66,10 +68,11 @@ export const useGetCalls = () => {
         };
 
         fetchCallsAndRecordings();
-    }, [client, user]); // only run once per client & user
+    }, [client, user]);
 
     const now = new Date(Date.now());
 
+    // Separate ended and upcoming calls
     const endedCalls = calls.filter(({ state: { startsAt, endedAt } }: Call) => {
         return startsAt && new Date(endedAt || startsAt) < now;
     });

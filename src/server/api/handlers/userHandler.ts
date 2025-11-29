@@ -1,3 +1,4 @@
+// Fetch user's conversations
 import type { Types } from "mongoose";
 import { allConversationsOfUser } from "../services/userServices.js";
 
